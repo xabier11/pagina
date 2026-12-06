@@ -33,6 +33,7 @@ app.get('/api/videojuegos', async (req, res) => {
   res.json(data);
 });
 
+/*
 app.get('/api/videojuego-sp', async (req, res) =>{
     const {data, error} = await supabase.rpc('obtener_videojuegos');
 
@@ -41,6 +42,7 @@ app.get('/api/videojuego-sp', async (req, res) =>{
     }
     res.json(data)
 })
+*/
 
 app.get('/api/estado', async (req, res) =>{
 const {data, error} = await supabase
@@ -54,6 +56,73 @@ if (error){
 res.json(data);
 
 })
+
+app.post('/api/videojuegos', async function (req, res)  {
+
+  const {titulo, plataforma, estadoid, calificacion } =req.body;
+  if (!titulo || !plataforma || !estadoid) {
+    return res.status(400).json ({error: 'Los campos titulo, plataforma y estadoid son obligatorios'});
+  }
+  const {data, error} = await supabase
+  .from('videojuego')
+  .insert([{titulo, plataforma, estadoid, calificacion}])
+  .select();
+
+  if (error){
+    return res.status(500).json ({error: error.message});
+  }
+  res.status(201).json(data[0]);
+  
+})
+
+app.put('/api/videojuegos/:id', async function (req, res){
+
+  const {id} = req.params;
+  const {titulo, plataforma, estadoid,calificacion} = req.body;
+
+  if (!titulo || !plataforma || !estadoid){
+    return res.status(400).json({error: 'los campos titulo, plataforma y estado son obligatorios'});
+  }
+  const {data, error} = await supabase 
+  .from ('videojuego')
+  .update ({titulo, plataforma, estadoid, calificacion})
+  .eq('videojuegoid', id)
+  .select()
+
+  if (error){
+    return res.status(500).json({error: error.message});
+  }
+  if (data.length === 0){
+    return res.status(404).json({error: 'Videojuego no encontrado'});
+  }
+  res.json(data[0]);
+
+})
+
+app.delete('/api/videojuegos/:id', async function (req, res){
+  
+  const {id} = req.params;
+  const {data, error} = await supabase
+  .from ('videojuego')
+  .delete()
+  .eq('videojuegoid', id)
+  .select();
+
+  if (error){
+    return res.status(500).json({error: error.message});
+  }
+  if (data.length === 0){
+    return res.status(404).json({error: 'videojuego no encontrado'});
+  }
+
+  res.json ({
+    mensaje: 'videojuego eliminado', 
+    eliminado: data[0]
+  });
+
+});
+
+
 
 const PORT = process.env.PORT || 3000;
 
