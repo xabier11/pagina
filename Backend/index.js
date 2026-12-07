@@ -13,7 +13,7 @@ const supabase = createClient(
     process.env.SUPABASE_SECRET_KEY
 );
 
-app.get('/api/videojuegos', async (req, res) => {
+app.get('/api/videojuegos', async function(req, res)  {
   const { data, error } = await supabase
     .from('videojuego')
     .select(`
